@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تفاصيل الحملة – PromoVid</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/main.css" />
+  <link rel="stylesheet" href="../../css/nav.css" />
+  <link rel="stylesheet" href="../../css/dashboard.css" />
+  <style>
+    /* ── Hero Banner ── */
+    .details-hero {
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      margin-bottom: 28px;
+      position: relative;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+    }
+    .details-thumb {
+      width: 100%; aspect-ratio: 21 / 7;
+      object-fit: cover; display: block;
+      background: var(--bg-secondary);
+    }
+    .details-thumb-placeholder {
+      width: 100%; aspect-ratio: 21 / 7;
+      display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, #1a1d26, #111318);
+      font-size: 5rem; color: var(--text-muted);
+    }
+    .details-hero-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(10,11,15,0.92) 0%, transparent 55%);
+    }
+    .details-hero-content {
+      position: absolute; bottom: 0; right: 0; left: 0;
+      padding: 28px 32px;
+      display: flex; align-items: flex-end;
+      justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .details-hero-title {
+      font-size: 1.6rem; font-weight: 800;
+      color: #fff; line-height: 1.25;
+    }
+    .details-hero-meta {
+      display: flex; gap: 10px; flex-wrap: wrap;
+      margin-top: 8px; align-items: center;
+    }
+    .details-hero-actions {
+      display: flex; gap: 8px; flex-shrink: 0; flex-wrap: wrap;
+    }
+
+    /* ── Layout ── */
+    .details-layout {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 24px;
+    }
+
+    /* ── Info Card ── */
+    .info-section { display: flex; flex-direction: column; gap: 20px; }
+
+    .detail-block {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+    }
+    .detail-block-title {
+      font-size: .8rem; font-weight: 600;
+      color: var(--text-muted); text-transform: uppercase;
+      letter-spacing: .06em; margin-bottom: 16px;
+    }
+
+    .desc-text {
+      font-size: .9rem; color: var(--text-secondary);
+      line-height: 1.7;
+    }
+
+    .yt-embed-wrap {
+      border-radius: var(--radius-md); overflow: hidden;
+      aspect-ratio: 16 / 9; background: #000;
+    }
+    .yt-embed-wrap iframe {
+      width: 100%; height: 100%; border: none; display: block;
+    }
+    .yt-link-fallback {
+      display: flex; align-items: center; gap: 12px;
+      background: var(--bg-secondary);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+    }
+    .yt-link-fallback a {
+      color: var(--accent); font-size: .9rem; font-weight: 600;
+      word-break: break-all;
+    }
+    .yt-link-fallback a:hover { text-decoration: underline; }
+
+    /* ── Stats Panel ── */
+    .stats-panel { display: flex; flex-direction: column; gap: 16px; }
+
+    .stat-row {
+      display: flex; align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .stat-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .stat-row-label { font-size: .82rem; color: var(--text-muted); }
+    .stat-row-value { font-size: .95rem; font-weight: 700; color: var(--text-primary); }
+
+    .big-progress {
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .big-progress-header {
+      display: flex; justify-content: space-between;
+      font-size: .85rem; color: var(--text-secondary);
+    }
+    .big-progress-pct {
+      font-size: 2rem; font-weight: 800;
+      color: var(--accent); line-height: 1;
+      margin-bottom: 4px;
+    }
+
+    /* ── Sticky Action Bar (mobile) ── */
+    @media(max-width:900px) {
+      .details-layout { grid-template-columns: 1fr; }
+      .details-thumb, .details-thumb-placeholder { aspect-ratio: 16/7; }
+      .details-hero-title { font-size: 1.2rem; }
+    }
+    @media(max-width:600px) {
+      .details-hero-content { padding: 16px 18px; }
+      .details-hero-actions { width: 100%; }
+      .details-hero-actions .btn { flex: 1; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="nav-placeholder"></div>
+
+<div class="page-layout">
+  <div class="page-container">
+
+    <!-- Back -->
+    <div style="margin-bottom:20px">
+      <a href="campaigns.html" class="btn btn-ghost btn-sm">← العودة إلى حملاتي</a>
+    </div>
+
+    <!-- Hero Banner -->
+    <div class="details-hero" id="details-hero">
+      <div style="display:flex;align-items:center;justify-content:center;height:200px;color:var(--text-muted);font-size:2rem">
+        ⏳ جاري التحميل...
+      </div>
+    </div>
+
+    <!-- Main Layout -->
+    <div class="details-layout">
+
+      <!-- Left: Info -->
+      <div class="info-section" id="info-section">
+        <div class="detail-block">
+          <div class="detail-block-title">📝 وصف الحملة</div>
+          <p class="desc-text" id="camp-desc">—</p>
+        </div>
+        <div class="detail-block">
+          <div class="detail-block-title">🎬 الفيديو</div>
+          <div id="video-block"></div>
+        </div>
+        <div class="detail-block" id="tasks-block" style="display:none">
+          <div class="detail-block-title">📋 آخر المهام المنجزة</div>
+          <div id="tasks-list"></div>
+        </div>
+      </div>
+
+      <!-- Right: Stats -->
+      <div class="stats-panel" id="stats-panel">
+        <!-- filled by JS -->
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div id="toast-container" class="toast-container"></div>
+
+<script src="../../js/app.js"></script>
+<script>
+  let currentCamp = null;
+
+  document.addEventListener('DOMContentLoaded', () => {
+    initApp();
+    if (!requireAuth(['advertiser'])) return;
+    document.getElementById('nav-placeholder').innerHTML = buildNav('campaigns');
+
+    const id = new URLSearchParams(window.location.search).get('id');
+    if (!id) { window.location.href = 'campaigns.html'; return; }
+
+    currentCamp = getCampaign(id);
+    if (!currentCamp || currentCamp.advertiserId !== AppState.currentUser.id) {
+      showToast('error','لا يمكن العثور على الحملة','');
+      setTimeout(() => window.location.href = 'campaigns.html', 1500);
+      return;
+    }
+    renderPage();
+  });
+
+  function extractYtId(url) {
+    if (!url) return null;
+    const m = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/)([A-Za-z0-9_-]{11})/);
+    return m ? m[1] : null;
+  }
+
+  function renderPage() {
+    const c   = currentCamp;
+    const vid = extractYtId(c.url);
+    const thumb = vid ? `https://img.youtube.com/vi/${vid}/maxresdefault.jpg` : null;
+    const pct = Math.min(100, Math.round((c.currentAmount / c.targetAmount) * 100));
+
+    // ── Hero ──
+    document.getElementById('details-hero').innerHTML = `
+      ${thumb
+        ? `<img class="details-thumb" src="${thumb}" alt="${c.name}"
+               onerror="this.src='https://img.youtube.com/vi/${vid}/mqdefault.jpg'">`
+        : `<div class="details-thumb-placeholder">📹</div>`}
+      <div class="details-hero-overlay"></div>
+      <div class="details-hero-content">
+        <div>
+          <div class="details-hero-meta" style="margin-bottom:8px">
+            ${statusBadge(c.status)}
+            ${typeBadge(c.type)}
+            <span class="badge badge-muted">📁 ${c.category}</span>
+          </div>
+          <div class="details-hero-title">${c.name}</div>
+          <div class="details-hero-meta">
+            <span style="font-size:.8rem;color:rgba(255,255,255,0.6)">📅 أُنشئت: ${c.createdAt}</span>
+            ${c.daysLeft > 0
+              ? `<span style="font-size:.8rem;color:rgba(255,255,255,0.6)">⏳ ${c.daysLeft} يوم متبقي</span>`
+              : `<span style="font-size:.8rem;color:var(--red)">⛔ منتهية</span>`}
+          </div>
+        </div>
+        <div class="details-hero-actions">
+          <button onclick="openEditModal()" class="btn btn-secondary">✏️ تعديل</button>
+          ${c.status !== 'completed'
+            ? `<button onclick="toggleStatus()" class="btn btn-secondary" id="toggle-btn">
+                ${c.status === 'active' ? '⏸ إيقاف' : '▶️ تشغيل'}
+               </button>`
+            : ''}
+          <button onclick="confirmDelete()" class="btn btn-danger">🗑 حذف</button>
+        </div>
+      </div>`;
+
+    // ── Description ──
+    document.getElementById('camp-desc').textContent = c.description || 'لا يوجد وصف لهذه الحملة.';
+
+    // ── Video ──
+    const vBlock = document.getElementById('video-block');
+    if (vid) {
+      vBlock.innerHTML = `
+        <div class="yt-embed-wrap">
+          <iframe src="https://www.youtube.com/embed/${vid}"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowfullscreen loading="lazy"></iframe>
+        </div>`;
+    } else if (c.url) {
+      vBlock.innerHTML = `
+        <div class="yt-link-fallback">
+          <span>🔗</span>
+          <a href="${c.url}" target="_blank" rel="noopener">${c.url}</a>
+        </div>`;
+    } else {
+      vBlock.innerHTML = `<p style="color:var(--text-muted);font-size:.85rem">لا يوجد رابط فيديو.</p>`;
+    }
+
+    // ── Stats Panel ──
+    const remaining = c.budget - c.spent;
+    document.getElementById('stats-panel').innerHTML = `
+      <div class="detail-block">
+        <div class="detail-block-title">📊 التقدم</div>
+        <div class="big-progress">
+          <div class="big-progress-pct">${pct}%</div>
+          <div class="big-progress-header">
+            <span>${formatNumber(c.currentAmount)} منجز</span>
+            <span>من ${formatNumber(c.targetAmount)}</span>
+          </div>
+          <div class="progress-bar" style="height:10px">
+            <div class="progress-fill ${pct>=80?'green':pct>=40?'':'yellow'}" style="width:${pct}%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-block">
+        <div class="detail-block-title">💰 الميزانية</div>
+        <div class="stat-row">
+          <span class="stat-row-label">إجمالي الميزانية</span>
+          <span class="stat-row-value">${formatCurrency(c.budget)}</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-row-label">المُنفق حتى الآن</span>
+          <span class="stat-row-value" style="color:var(--yellow)">${formatCurrency(c.spent)}</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-row-label">المتبقي</span>
+          <span class="stat-row-value" style="color:var(--green)">${formatCurrency(remaining)}</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-row-label">المكافأة / مهمة</span>
+          <span class="stat-row-value">${formatCurrency(c.rewardPerTask)}</span>
+        </div>
+      </div>
+
+      <div class="detail-block">
+        <div class="detail-block-title">📋 إحصائيات</div>
+        <div class="stat-row">
+          <span class="stat-row-label">المهام المنجزة</span>
+          <span class="stat-row-value">${formatNumber(c.tasksCompleted)}</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-row-label">مدة الحملة</span>
+          <span class="stat-row-value">${c.duration} يوم</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-row-label">الفئة</span>
+          <span class="stat-row-value">${c.category}</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-row-label">نوع الحملة</span>
+          <span class="stat-row-value">${{views:'مشاهدات',visits:'زيارات',clicks:'نقرات'}[c.type]||c.type}</span>
+        </div>
+      </div>`;
+  }
+
+  // ── Toggle Active/Paused ──
+  function toggleStatus() {
+    const camp = AppState.campaigns.find(c => c.id === currentCamp.id);
+    if (!camp || camp.status === 'completed') return;
+    camp.status = camp.status === 'active' ? 'paused' : 'active';
+    AppState.save();
+    currentCamp = camp;
+    renderPage();
+    showToast('info', camp.status === 'active' ? 'تم تفعيل الحملة' : 'تم إيقاف الحملة', camp.name);
+  }
+
+  // ── Edit Modal ──
+  function openEditModal() {
+    const c = currentCamp;
+    openModal(`
+      <div class="modal-header">
+        <div>
+          <h3 style="font-size:1.2rem">✏️ تعديل الحملة</h3>
+          <p style="font-size:.82rem;color:var(--text-muted);margin-top:4px">${c.name}</p>
+        </div>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <form id="edit-form" onsubmit="submitEdit(event)" novalidate>
+        <div class="form-group mb-16">
+          <label class="form-label">اسم الحملة <span style="color:var(--red)">*</span></label>
+          <input id="ed-name" class="form-input" type="text" value="${escHtml(c.name)}" required maxlength="80"/>
+        </div>
+        <div class="form-group mb-16">
+          <label class="form-label">وصف الحملة <span style="color:var(--red)">*</span></label>
+          <textarea id="ed-desc" class="form-textarea" rows="3" required maxlength="300">${escHtml(c.description||'')}</textarea>
+          <span class="form-hint" id="ed-desc-count">${(c.description||'').length} / 300</span>
+        </div>
+        <div class="form-group mb-8">
+          <label class="form-label">رابط الفيديو / الرابط <span style="color:var(--red)">*</span></label>
+          <input id="ed-url" class="form-input" type="url" value="${escHtml(c.url||'')}"
+                 oninput="prevYtEdit(this.value)" required/>
+        </div>
+        <div id="yt-edit-preview" class="mb-16" style="display:none"></div>
+        <div class="create-modal-grid mb-16">
+          <div class="form-group">
+            <label class="form-label">نوع الحملة</label>
+            <select id="ed-type" class="form-select">
+              ${['views','visits','clicks'].map(t =>
+                `<option value="${t}" ${c.type===t?'selected':''}>${{views:'👁 مشاهدات',visits:'🔗 زيارات',clicks:'🖱 نقرات'}[t]}</option>`
+              ).join('')}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">الفئة</label>
+            <select id="ed-category" class="form-select">
+              ${['YouTube','Education','E-Commerce','Mobile App','Social Media','General'].map(cat =>
+                `<option value="${cat}" ${c.category===cat?'selected':''}>${cat}</option>`
+              ).join('')}
+            </select>
+          </div>
+        </div>
+        <div class="create-modal-grid mb-8">
+          <div class="form-group">
+            <label class="form-label">الميزانية ($)</label>
+            <input id="ed-budget" class="form-input" type="number" min="10" value="${c.budget}"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">المكافأة / مهمة ($)</label>
+            <input id="ed-reward" class="form-input" type="number" min="0.1" step="0.1" value="${c.rewardPerTask}"/>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal()">إلغاء</button>
+          <button type="submit" class="btn btn-gradient">💾 حفظ التعديلات</button>
+        </div>
+      </form>
+    `);
+    // عداد الأحرف
+    const d = document.getElementById('ed-desc');
+    const cnt = document.getElementById('ed-desc-count');
+    if (d && cnt) d.addEventListener('input', () => cnt.textContent = `${d.value.length} / 300`);
+    // معاينة رابط يوتيوب
+    prevYtEdit(c.url||'');
+  }
+
+  function prevYtEdit(url) {
+    const box = document.getElementById('yt-edit-preview');
+    if (!box) return;
+    const vid = extractYtId(url);
+    if (!vid) { box.style.display='none'; box.innerHTML=''; return; }
+    box.style.display='block';
+    box.innerHTML=`
+      <div class="yt-preview">
+        <img src="https://img.youtube.com/vi/${vid}/mqdefault.jpg" alt="preview"
+             onerror="this.style.display='none'"/>
+        <div class="yt-preview-info">
+          <div class="yt-preview-title">معاينة الفيديو</div>
+          <div class="yt-preview-channel">youtube.com/watch?v=${vid}</div>
+          <div class="yt-preview-badge">▶ YouTube</div>
+        </div>
+      </div>`;
+  }
+
+  function submitEdit(e) {
+    e.preventDefault();
+    const name   = document.getElementById('ed-name').value.trim();
+    const desc   = document.getElementById('ed-desc').value.trim();
+    const url    = document.getElementById('ed-url').value.trim();
+    const budget = parseFloat(document.getElementById('ed-budget').value);
+    const reward = parseFloat(document.getElementById('ed-reward').value);
+
+    if (!name) return showToast('error','الاسم مطلوب','');
+    if (!desc) return showToast('error','الوصف مطلوب','');
+    if (!url)  return showToast('error','الرابط مطلوب','');
+    if (!budget || budget < 10) return showToast('error','الميزانية غير صحيحة','الحد الأدنى $10');
+
+    const camp = AppState.campaigns.find(c => c.id === currentCamp.id);
+    if (!camp) return;
+
+    camp.name        = name;
+    camp.description = desc;
+    camp.url         = url;
+    camp.type        = document.getElementById('ed-type').value;
+    camp.category    = document.getElementById('ed-category').value;
+    camp.budget      = budget;
+    camp.rewardPerTask = reward;
+
+    AppState.save();
+    currentCamp = camp;
+    closeModal();
+    showToast('success','تم حفظ التعديلات', camp.name);
+    renderPage();
+  }
+
+  // ── Delete ──
+  function confirmDelete() {
+    openModal(`
+      <div class="modal-header">
+        <div>
+          <h3 style="font-size:1.1rem;color:var(--red)">🗑 حذف الحملة</h3>
+          <p style="font-size:.82rem;color:var(--text-muted);margin-top:4px">هذا الإجراء لا يمكن التراجع عنه</p>
+        </div>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div style="text-align:center;padding:20px 0">
+        <div style="font-size:3rem;margin-bottom:12px">⚠️</div>
+        <p style="color:var(--text-secondary);font-size:.9rem;line-height:1.6">
+          هل أنت متأكد من حذف الحملة<br/>
+          <strong style="color:var(--text-primary)">"${escHtml(currentCamp.name)}"</strong>؟<br/>
+          سيتم حذفها نهائياً من قاعدة البيانات.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal()">إلغاء</button>
+        <button class="btn btn-danger" onclick="doDelete()">🗑 نعم، احذف الحملة</button>
+      </div>
+    `);
+  }
+
+  function doDelete() {
+    const idx = AppState.campaigns.findIndex(c => c.id === currentCamp.id);
+    if (idx !== -1) AppState.campaigns.splice(idx, 1);
+    AppState.save();
+    closeModal();
+    showToast('success','تم حذف الحملة', currentCamp.name);
+    setTimeout(() => window.location.href = 'campaigns.html', 1200);
+  }
+
+  // ── Helpers ──
+  function escHtml(str) {
+    return String(str)
+      .replace(/&/g,'&amp;')
+      .replace(/"/g,'&quot;')
+      .replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;');
+  }
+</script>
+</body>
+</html>

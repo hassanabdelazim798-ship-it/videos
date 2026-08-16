@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة تحكم المعلن – PromoVid</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/main.css" />
+  <link rel="stylesheet" href="../../css/nav.css" />
+  <link rel="stylesheet" href="../../css/dashboard.css" />
+</head>
+<body>
+
+<div id="nav-placeholder"></div>
+
+<div class="page-layout">
+  <div class="page-container">
+
+    <!-- Demo Banner -->
+    <div class="demo-banner mb-24">
+      <span class="dot"></span>
+      بيانات تجريبية — جميع الأرقام والإحصائيات وهمية للعرض فقط
+    </div>
+
+    <!-- Page Header -->
+    <div class="page-header">
+      <div>
+        <h1 class="page-title" id="welcome-title">مرحباً 👋</h1>
+        <p class="page-subtitle">إليك ملخص أداء حملاتك الإعلانية</p>
+      </div>
+      <button onclick="openCreateModal()" class="btn btn-gradient btn-lg">
+        ➕ إنشاء حملة جديدة
+      </button>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="stats-grid" id="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:var(--accent-subtle);color:var(--accent)">💰</div>
+        <div class="stat-label">إجمالي الميزانية</div>
+        <div class="stat-value" id="stat-budget">$0</div>
+        <div class="stat-change">↑ 12% هذا الشهر</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:var(--green-subtle);color:var(--green)">📢</div>
+        <div class="stat-label">الحملات النشطة</div>
+        <div class="stat-value" id="stat-active">0</div>
+        <div class="stat-change">من إجمالي <span id="stat-total-camp">0</span> حملة</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:var(--blue-subtle);color:var(--blue)">👁</div>
+        <div class="stat-label">إجمالي المشاهدات</div>
+        <div class="stat-value" id="stat-views">0</div>
+        <div class="stat-change">↑ 8.4% الأسبوع الماضي</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:var(--pink-subtle);color:var(--pink)">🔗</div>
+        <div class="stat-label">إجمالي الزيارات</div>
+        <div class="stat-value" id="stat-visits">0</div>
+        <div class="stat-change">↑ 5.1% الأسبوع الماضي</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:var(--yellow-subtle);color:var(--yellow)">💸</div>
+        <div class="stat-label">إجمالي الإنفاق</div>
+        <div class="stat-value" id="stat-spent">$0</div>
+        <div class="stat-change down" id="stat-remaining"></div>
+      </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="charts-row mb-24">
+      <!-- Performance Chart -->
+      <div class="card chart-card">
+        <div class="card-header-row mb-16">
+          <div>
+            <h3>أداء الحملات</h3>
+            <p style="font-size:.8rem;color:var(--text-muted);margin-top:2px">المشاهدات والزيارات خلال الأسبوع</p>
+          </div>
+          <div class="chart-legend">
+            <span class="legend-dot" style="background:var(--accent)"></span><span>مشاهدات</span>
+            <span class="legend-dot" style="background:var(--pink)"></span><span>زيارات</span>
+          </div>
+        </div>
+        <canvas id="perf-chart" height="160"></canvas>
+      </div>
+
+      <!-- Budget Donut -->
+      <div class="card chart-card-sm">
+        <div class="card-header-row mb-16">
+          <div>
+            <h3>توزيع الميزانية</h3>
+            <p style="font-size:.8rem;color:var(--text-muted);margin-top:2px">حسب نوع الحملة</p>
+          </div>
+        </div>
+        <canvas id="budget-chart" height="160"></canvas>
+        <div class="donut-legend" id="donut-legend"></div>
+      </div>
+    </div>
+
+    <!-- Campaigns Table -->
+    <div class="card" style="padding:0">
+      <div class="card-header-row" style="padding:20px 24px;border-bottom:1px solid var(--border)">
+        <div>
+          <h3>حملاتي الإعلانية</h3>
+          <p style="font-size:.8rem;color:var(--text-muted);margin-top:2px" id="camps-count"></p>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <div class="filter-tabs" id="filter-tabs">
+            <button class="filter-tab active" onclick="filterCampaigns('all',this)">الكل</button>
+            <button class="filter-tab" onclick="filterCampaigns('active',this)">نشطة</button>
+            <button class="filter-tab" onclick="filterCampaigns('paused',this)">موقوفة</button>
+            <button class="filter-tab" onclick="filterCampaigns('completed',this)">مكتملة</button>
+          </div>
+          <button onclick="openCreateModal()" class="btn btn-primary btn-sm">➕ جديدة</button>
+        </div>
+      </div>
+      <div class="table-wrapper" style="border:none;border-radius:0">
+        <table id="campaigns-table">
+          <thead>
+            <tr>
+              <th>الحملة</th>
+              <th>النوع</th>
+              <th>التقدم</th>
+              <th>الميزانية</th>
+              <th>الإنفاق</th>
+              <th>المكافأة</th>
+              <th>الحالة</th>
+              <th>الأيام</th>
+              <th>إجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="campaigns-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div id="toast-container" class="toast-container"></div>
+
+<script src="../../js/app.js"></script>
+<script src="../../js/chart.umd.min.js"></script>
+<script>
+  let allCampaigns = [];
+
+  document.addEventListener('DOMContentLoaded', () => {
+    initApp();
+    if (!requireAuth(['advertiser'])) return;
+
+    const user = AppState.currentUser;
+    document.getElementById('welcome-title').textContent = `مرحباً، ${user.name} 👋`;
+
+    // Build Nav
+    document.getElementById('nav-placeholder').innerHTML = buildNav('dashboard');
+
+    // Load campaigns
+    allCampaigns = getCampaigns({ advertiserId: user.id });
+    renderStats();
+    renderCampaigns(allCampaigns);
+    renderCharts();
+  });
+
+  function renderStats() {
+    const camps   = allCampaigns;
+    const active  = camps.filter(c => c.status === 'active').length;
+    const budget  = camps.reduce((s,c) => s + c.budget, 0);
+    const spent   = camps.reduce((s,c) => s + c.spent, 0);
+    const views   = camps.filter(c=>c.type==='views').reduce((s,c)=>s+c.currentAmount,0);
+    const visits  = camps.filter(c=>c.type==='visits').reduce((s,c)=>s+c.currentAmount,0);
+    const remaining = budget - spent;
+
+    document.getElementById('stat-budget').textContent     = formatCurrency(budget);
+    document.getElementById('stat-active').textContent     = active;
+    document.getElementById('stat-total-camp').textContent = camps.length;
+    document.getElementById('stat-views').textContent      = formatNumber(views);
+    document.getElementById('stat-visits').textContent     = formatNumber(visits);
+    document.getElementById('stat-spent').textContent      = formatCurrency(spent);
+    document.getElementById('stat-remaining').textContent  = `متبقي: ${formatCurrency(remaining)}`;
+    document.getElementById('camps-count').textContent     = `${camps.length} حملة في المجموع`;
+  }
+
+  function renderCampaigns(list) {
+    const tbody = document.getElementById('campaigns-tbody');
+    if (!list.length) {
+      tbody.innerHTML = `
+        <tr><td colspan="9" style="text-align:center;padding:48px;color:var(--text-muted)">
+          <div style="font-size:2.5rem;margin-bottom:12px">📭</div>
+          <div style="font-weight:600;color:var(--text-secondary)">لا توجد حملات بعد</div>
+          <div style="font-size:.8rem;margin-top:4px">ابدأ بإنشاء حملتك الأولى</div>
+          <a href="create.html" class="btn btn-primary btn-sm" style="margin-top:16px;display:inline-flex">➕ إنشاء حملة</a>
+        </td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = list.map(c => {
+      const pct = progressPercent(c.currentAmount, c.targetAmount);
+      const progressColor = pct >= 80 ? 'green' : pct >= 40 ? '' : 'yellow';
+      return `
+      <tr>
+        <td>
+          <div style="display:flex;align-items:center;gap:10px">
+            <div class="camp-icon-sm">${campaignIcon(c.type)}</div>
+            <div>
+              <div style="font-weight:600;font-size:.875rem;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${c.name}</div>
+              <div style="font-size:.72rem;color:var(--text-muted)">${c.category}</div>
+            </div>
+          </div>
+        </td>
+        <td>${typeBadge(c.type)}</td>
+        <td style="min-width:140px">
+          <div style="display:flex;flex-direction:column;gap:4px">
+            <div style="display:flex;justify-content:space-between;font-size:.72rem;color:var(--text-muted)">
+              <span>${formatNumber(c.currentAmount)}</span>
+              <span>${pct}%</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill ${progressColor}" style="width:${pct}%"></div>
+            </div>
+            <div style="font-size:.68rem;color:var(--text-muted)">من ${formatNumber(c.targetAmount)}</div>
+          </div>
+        </td>
+        <td style="font-weight:600">${formatCurrency(c.budget)}</td>
+        <td style="color:var(--yellow)">${formatCurrency(c.spent)}</td>
+        <td>${formatCurrency(c.rewardPerTask)}</td>
+        <td>${statusBadge(c.status)}</td>
+        <td>
+          <span style="font-size:.8rem;color:${c.daysLeft<=3?'var(--red)':'var(--text-muted)'}">
+            ${c.daysLeft > 0 ? c.daysLeft + ' يوم' : '—'}
+          </span>
+        </td>
+        <td>
+          <div style="display:flex;gap:4px">
+            <a href="campaign-details.html?id=${c.id}" class="btn btn-ghost btn-sm" title="تفاصيل">📊</a>
+            <button onclick="toggleCampaign('${c.id}')" class="btn btn-ghost btn-sm" title="${c.status==='active'?'إيقاف':'تشغيل'}">
+              ${c.status === 'active' ? '⏸' : c.status === 'paused' ? '▶️' : '✅'}
+            </button>
+          </div>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  function filterCampaigns(status, btn) {
+    document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    const filtered = status === 'all' ? allCampaigns : allCampaigns.filter(c => c.status === status);
+    renderCampaigns(filtered);
+  }
+
+  function toggleCampaign(id) {
+    const camp = AppState.campaigns.find(c => c.id === id);
+    if (!camp || camp.status === 'completed') return;
+    camp.status = camp.status === 'active' ? 'paused' : 'active';
+    AppState.save();
+    allCampaigns = getCampaigns({ advertiserId: AppState.currentUser.id });
+    renderCampaigns(allCampaigns);
+    renderStats();
+    showToast('info', camp.status === 'active' ? 'تم تفعيل الحملة' : 'تم إيقاف الحملة', camp.name);
+  }
+
+  function campaignIcon(type) {
+    return { views: '👁', visits: '🔗', clicks: '🖱' }[type] || '📢';
+  }
+
+  // ── Create Campaign Modal ─────────────────
+  function openCreateModal() {
+    openModal(`
+      <div class="modal-header">
+        <div>
+          <h3 style="font-size:1.2rem">➕ إنشاء حملة جديدة</h3>
+          <p style="font-size:.82rem;color:var(--text-muted);margin-top:4px">أدخل بيانات حملتك الإعلانية</p>
+        </div>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+
+      <form id="create-camp-form" onsubmit="submitCreateCampaign(event)" novalidate>
+
+        <!-- اسم الحملة -->
+        <div class="form-group mb-16">
+          <label class="form-label" for="cc-name">اسم الحملة <span style="color:var(--red)">*</span></label>
+          <input id="cc-name" class="form-input" type="text"
+                 placeholder="مثال: حملة قناة يوتيوب - إطلاق 2026" required maxlength="80" />
+        </div>
+
+        <!-- وصف الحملة -->
+        <div class="form-group mb-16">
+          <label class="form-label" for="cc-desc">وصف الحملة <span style="color:var(--red)">*</span></label>
+          <textarea id="cc-desc" class="form-textarea" rows="3"
+                    placeholder="اشرح هدف حملتك ومحتوى الفيديو بإيجاز..." required maxlength="300"></textarea>
+          <span class="form-hint" id="cc-desc-count">0 / 300 حرف</span>
+        </div>
+
+        <!-- رابط يوتيوب -->
+        <div class="form-group mb-8">
+          <label class="form-label" for="cc-url">رابط فيديو يوتيوب <span style="color:var(--red)">*</span></label>
+          <input id="cc-url" class="form-input" type="url"
+                 placeholder="https://www.youtube.com/watch?v=..." required
+                 oninput="previewYoutube(this.value)" />
+          <span class="form-hint">الصيغ المدعومة: youtube.com/watch?v=... أو youtu.be/...</span>
+        </div>
+
+        <!-- معاينة يوتيوب -->
+        <div id="yt-preview-box" style="display:none" class="mb-16"></div>
+
+        <!-- نوع الحملة + الفئة -->
+        <div class="create-modal-grid mb-16">
+          <div class="form-group">
+            <label class="form-label" for="cc-type">نوع الحملة</label>
+            <select id="cc-type" class="form-select">
+              <option value="views">👁 مشاهدات</option>
+              <option value="visits">🔗 زيارات</option>
+              <option value="clicks">🖱 نقرات</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="cc-category">الفئة</label>
+            <select id="cc-category" class="form-select">
+              <option value="YouTube">YouTube</option>
+              <option value="Education">تعليم</option>
+              <option value="E-Commerce">تجارة إلكترونية</option>
+              <option value="Mobile App">تطبيق موبايل</option>
+              <option value="Social Media">سوشيال ميديا</option>
+              <option value="General">عام</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- الميزانية + المكافأة -->
+        <div class="create-modal-grid mb-16">
+          <div class="form-group">
+            <label class="form-label" for="cc-budget">الميزانية ($) <span style="color:var(--red)">*</span></label>
+            <input id="cc-budget" class="form-input" type="number" min="10" max="100000"
+                   placeholder="مثال: 200" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="cc-reward">المكافأة لكل مهمة ($)</label>
+            <input id="cc-reward" class="form-input" type="number" min="0.1" max="50" step="0.1"
+                   value="0.5" required />
+          </div>
+        </div>
+
+        <!-- الهدف + المدة -->
+        <div class="create-modal-grid mb-8">
+          <div class="form-group">
+            <label class="form-label" for="cc-target">الهدف (عدد المهام) <span style="color:var(--red)">*</span></label>
+            <input id="cc-target" class="form-input" type="number" min="100" max="1000000"
+                   placeholder="مثال: 10000" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="cc-duration">مدة الحملة (أيام)</label>
+            <input id="cc-duration" class="form-input" type="number" min="1" max="365"
+                   value="30" required />
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal()">إلغاء</button>
+          <button type="submit" class="btn btn-gradient" id="cc-submit-btn">
+            🚀 إنشاء الحملة
+          </button>
+        </div>
+      </form>
+    `);
+
+    // عداد الأحرف للوصف
+    const descEl = document.getElementById('cc-desc');
+    const countEl = document.getElementById('cc-desc-count');
+    if (descEl && countEl) {
+      descEl.addEventListener('input', () => {
+        countEl.textContent = `${descEl.value.length} / 300 حرف`;
+      });
+    }
+  }
+
+  function extractYoutubeId(url) {
+    if (!url) return null;
+    const patterns = [
+      /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([A-Za-z0-9_-]{11})/,
+      /youtube\.com\/shorts\/([A-Za-z0-9_-]{11})/
+    ];
+    for (const p of patterns) {
+      const m = url.match(p);
+      if (m) return m[1];
+    }
+    return null;
+  }
+
+  function previewYoutube(url) {
+    const box = document.getElementById('yt-preview-box');
+    if (!box) return;
+    const vid = extractYoutubeId(url);
+    if (!vid) {
+      box.style.display = 'none';
+      box.innerHTML = '';
+      return;
+    }
+    const thumb = `https://img.youtube.com/vi/${vid}/mqdefault.jpg`;
+    box.style.display = 'block';
+    box.innerHTML = `
+      <div class="yt-preview">
+        <img src="${thumb}" alt="thumbnail" onerror="this.style.display='none'"/>
+        <div class="yt-preview-info">
+          <div class="yt-preview-title">معاينة الفيديو</div>
+          <div class="yt-preview-channel">youtube.com/watch?v=${vid}</div>
+          <div class="yt-preview-badge">▶ YouTube</div>
+        </div>
+      </div>
+    `;
+  }
+
+  function submitCreateCampaign(e) {
+    e.preventDefault();
+
+    const name     = document.getElementById('cc-name').value.trim();
+    const desc     = document.getElementById('cc-desc').value.trim();
+    const url      = document.getElementById('cc-url').value.trim();
+    const type     = document.getElementById('cc-type').value;
+    const category = document.getElementById('cc-category').value;
+    const budget   = parseFloat(document.getElementById('cc-budget').value);
+    const reward   = parseFloat(document.getElementById('cc-reward').value);
+    const target   = parseInt(document.getElementById('cc-target').value);
+    const duration = parseInt(document.getElementById('cc-duration').value);
+
+    // التحقق من المدخلات
+    if (!name)                         return showToast('error', 'الاسم مطلوب', 'أدخل اسم الحملة');
+    if (!desc)                         return showToast('error', 'الوصف مطلوب', 'أدخل وصفاً للحملة');
+    if (!url || !extractYoutubeId(url)) return showToast('error', 'رابط غير صحيح', 'أدخل رابط يوتيوب صحيحاً');
+    if (!budget || budget < 10)        return showToast('error', 'الميزانية غير صحيحة', 'الحد الأدنى $10');
+    if (!reward || reward < 0.1)       return showToast('error', 'المكافأة غير صحيحة', 'الحد الأدنى $0.10');
+    if (!target || target < 100)       return showToast('error', 'الهدف غير صحيح', 'الحد الأدنى 100 مهمة');
+
+    // تعطيل الزر لمنع الإرسال المكرر
+    const btn = document.getElementById('cc-submit-btn');
+    if (btn) { btn.disabled = true; btn.textContent = '⏳ جاري الإنشاء...'; }
+
+    // إنشاء الحملة
+    const newCamp = addCampaign({ name, description: desc, url, type, category, budget, rewardPerTask: reward, targetAmount: target, duration });
+
+    closeModal();
+    showToast('success', 'تم إنشاء الحملة', newCamp.name);
+
+    // تحديث البيانات في الصفحة
+    allCampaigns = getCampaigns({ advertiserId: AppState.currentUser.id });
+    renderStats();
+    renderCampaigns(allCampaigns);
+
+    // إعادة ضبط فلتر "الكل"
+    document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+    const allTab = document.querySelector('.filter-tab');
+    if (allTab) allTab.classList.add('active');
+  }
+
+  function renderCharts() {
+    renderPerfChart();
+    renderBudgetChart();
+  }
+
+  function renderPerfChart() {
+    const ctx = document.getElementById('perf-chart');
+    if (!ctx) return;
+
+    const days    = ['السبت','الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'];
+    const views   = [1200, 1900, 1500, 2400, 2100, 3200, 2800];
+    const visits  = [450, 620, 510, 890, 760, 1100, 950];
+
+    new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: days,
+        datasets: [
+          {
+            label: 'مشاهدات',
+            data: views,
+            borderColor: '#6c63ff',
+            backgroundColor: 'rgba(108,99,255,0.08)',
+            fill: true,
+            tension: 0.4,
+            pointBackgroundColor: '#6c63ff',
+            pointRadius: 4,
+            pointHoverRadius: 6,
+          },
+          {
+            label: 'زيارات',
+            data: visits,
+            borderColor: '#ec4899',
+            backgroundColor: 'rgba(236,72,153,0.06)',
+            fill: true,
+            tension: 0.4,
+            pointBackgroundColor: '#ec4899',
+            pointRadius: 4,
+            pointHoverRadius: 6,
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: {
+            grid: { color: 'rgba(255,255,255,0.04)' },
+            ticks: { color: '#5c6380', font: { size: 11 } }
+          },
+          y: {
+            grid: { color: 'rgba(255,255,255,0.04)' },
+            ticks: { color: '#5c6380', font: { size: 11 }, callback: v => formatNumber(v) }
+          }
+        }
+      }
+    });
+  }
+
+  function renderBudgetChart() {
+    const ctx = document.getElementById('budget-chart');
+    if (!ctx) return;
+
+    const camps = allCampaigns;
+    const byType = {
+      views:  camps.filter(c=>c.type==='views').reduce((s,c)=>s+c.budget,0),
+      visits: camps.filter(c=>c.type==='visits').reduce((s,c)=>s+c.budget,0),
+      clicks: camps.filter(c=>c.type==='clicks').reduce((s,c)=>s+c.budget,0),
+    };
+
+    const labels = ['مشاهدات','زيارات','نقرات'];
+    const data   = [byType.views || 1, byType.visits || 1, byType.clicks || 1];
+    const colors = ['#6c63ff','#ec4899','#22c55e'];
+
+    new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels,
+        datasets: [{ data, backgroundColor: colors, borderWidth: 0, hoverOffset: 6 }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        cutout: '70%',
+        plugins: { legend: { display: false } }
+      }
+    });
+
+    // Custom legend
+    const legend = document.getElementById('donut-legend');
+    if (legend) {
+      const total = data.reduce((s,v)=>s+v,0);
+      legend.innerHTML = labels.map((l,i) => `
+        <div class="donut-legend-item">
+          <span class="legend-dot" style="background:${colors[i]}"></span>
+          <span>${l}</span>
+          <span style="margin-right:auto;color:var(--text-muted);font-size:.75rem">${Math.round(data[i]/total*100)}%</span>
+        </div>
+      `).join('');
+    }
+  }
+</script>
+</body>
+</html>

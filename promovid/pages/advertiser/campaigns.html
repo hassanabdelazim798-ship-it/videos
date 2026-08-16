@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>حملاتي – PromoVid</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/main.css" />
+  <link rel="stylesheet" href="../../css/nav.css" />
+  <link rel="stylesheet" href="../../css/dashboard.css" />
+  <style>
+    /* ── Campaign Cards Grid ── */
+    .camps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 22px;
+    }
+
+    .camp-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: all var(--transition);
+    }
+    .camp-card:hover {
+      border-color: var(--accent);
+      box-shadow: var(--shadow-accent);
+      transform: translateY(-3px);
+    }
+
+    /* Thumbnail */
+    .camp-thumb {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: var(--bg-secondary);
+      overflow: hidden;
+    }
+    .camp-thumb img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.4s ease;
+    }
+    .camp-card:hover .camp-thumb img { transform: scale(1.04); }
+
+    .camp-thumb-placeholder {
+      width: 100%; height: 100%;
+      display: flex; align-items: center; justify-content: center;
+      flex-direction: column; gap: 8px;
+      color: var(--text-muted); font-size: 2.5rem;
+      background: linear-gradient(135deg, var(--bg-secondary), var(--bg-card));
+    }
+    .camp-thumb-placeholder span { font-size: .75rem; color: var(--text-muted); }
+
+    .camp-thumb-status {
+      position: absolute; top: 10px; right: 10px;
+    }
+    .camp-thumb-type {
+      position: absolute; bottom: 10px; left: 10px;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(4px);
+      border-radius: var(--radius-full);
+      padding: 3px 10px;
+      font-size: .72rem; font-weight: 600;
+      color: #fff;
+    }
+    .camp-play-overlay {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(0,0,0,0);
+      transition: background var(--transition);
+    }
+    .camp-card:hover .camp-play-overlay { background: rgba(0,0,0,0.25); }
+    .camp-play-btn {
+      width: 52px; height: 52px;
+      background: rgba(255,255,255,0.18);
+      backdrop-filter: blur(6px);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem;
+      opacity: 0; transform: scale(0.8);
+      transition: all var(--transition);
+    }
+    .camp-card:hover .camp-play-btn { opacity: 1; transform: scale(1); }
+
+    /* Body */
+    .camp-body {
+      padding: 18px;
+      display: flex; flex-direction: column; gap: 10px;
+      flex: 1;
+    }
+
+    .camp-name {
+      font-size: .95rem; font-weight: 700;
+      color: var(--text-primary); line-height: 1.35;
+      display: -webkit-box; -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .camp-desc {
+      font-size: .8rem; color: var(--text-secondary);
+      line-height: 1.5;
+      display: -webkit-box; -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical; overflow: hidden;
+    }
+
+    .camp-meta-row {
+      display: flex; align-items: center;
+      justify-content: space-between; gap: 8px;
+      font-size: .75rem; color: var(--text-muted);
+      flex-wrap: wrap;
+    }
+
+    .camp-progress-mini {
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .camp-progress-label {
+      display: flex; justify-content: space-between;
+      font-size: .72rem; color: var(--text-muted);
+    }
+
+    /* Footer */
+    .camp-footer {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      display: flex; align-items: center; gap: 8px;
+    }
+
+    /* Search & Filter Bar */
+    .camps-toolbar {
+      display: flex; align-items: center;
+      gap: 12px; flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+    .camps-search {
+      flex: 1; min-width: 200px;
+      position: relative;
+    }
+    .camps-search input {
+      width: 100%;
+      padding: 10px 14px 10px 40px;
+    }
+    .camps-search-icon {
+      position: absolute; top: 50%; left: 14px;
+      transform: translateY(-50%);
+      color: var(--text-muted); font-size: .9rem;
+      pointer-events: none;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center; padding: 72px 24px;
+      color: var(--text-muted);
+    }
+    .empty-state-icon { font-size: 4rem; margin-bottom: 16px; }
+    .empty-state-title { font-size: 1.15rem; font-weight: 700; color: var(--text-secondary); margin-bottom: 8px; }
+    .empty-state-sub   { font-size: .85rem; margin-bottom: 24px; }
+
+    @media(max-width:768px) {
+      .camps-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="nav-placeholder"></div>
+
+<div class="page-layout">
+  <div class="page-container">
+
+    <!-- Header -->
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">📢 حملاتي الإعلانية</h1>
+        <p class="page-subtitle" id="camps-subtitle">جميع حملاتك في مكان واحد</p>
+      </div>
+      <button onclick="openCreateModal()" class="btn btn-gradient btn-lg">➕ إنشاء حملة جديدة</button>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="camps-toolbar">
+      <div class="camps-search">
+        <span class="camps-search-icon">🔍</span>
+        <input type="text" id="search-input" class="form-input"
+               placeholder="ابحث باسم الحملة..."
+               oninput="filterCards()" />
+      </div>
+      <div class="filter-tabs" id="status-tabs">
+        <button class="filter-tab active" onclick="setStatusFilter('all',this)">الكل</button>
+        <button class="filter-tab" onclick="setStatusFilter('active',this)">نشطة</button>
+        <button class="filter-tab" onclick="setStatusFilter('paused',this)">موقوفة</button>
+        <button class="filter-tab" onclick="setStatusFilter('completed',this)">مكتملة</button>
+      </div>
+    </div>
+
+    <!-- Cards Grid -->
+    <div class="camps-grid" id="camps-grid"></div>
+
+  </div>
+</div>
+
+<div id="toast-container" class="toast-container"></div>
+
+<script src="../../js/app.js"></script>
+<script>
+  let allCamps = [];
+  let currentStatus = 'all';
+
+  document.addEventListener('DOMContentLoaded', () => {
+    initApp();
+    if (!requireAuth(['advertiser'])) return;
+    document.getElementById('nav-placeholder').innerHTML = buildNav('campaigns');
+    loadCamps();
+  });
+
+  function loadCamps() {
+    allCamps = getCampaigns({ advertiserId: AppState.currentUser.id });
+    document.getElementById('camps-subtitle').textContent =
+      `${allCamps.length} حملة في المجموع`;
+    filterCards();
+  }
+
+  function setStatusFilter(status, btn) {
+    currentStatus = status;
+    document.querySelectorAll('#status-tabs .filter-tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    filterCards();
+  }
+
+  function filterCards() {
+    const q = (document.getElementById('search-input').value || '').trim().toLowerCase();
+    let list = allCamps;
+    if (currentStatus !== 'all') list = list.filter(c => c.status === currentStatus);
+    if (q) list = list.filter(c => c.name.toLowerCase().includes(q) || (c.description||'').toLowerCase().includes(q));
+    renderCards(list);
+  }
+
+  function extractYtId(url) {
+    if (!url) return null;
+    const m = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/)([A-Za-z0-9_-]{11})/);
+    return m ? m[1] : null;
+  }
+
+  function renderCards(list) {
+    const grid = document.getElementById('camps-grid');
+    if (!list.length) {
+      grid.innerHTML = `
+        <div class="empty-state" style="grid-column:1/-1">
+          <div class="empty-state-icon">📭</div>
+          <div class="empty-state-title">لا توجد حملات</div>
+          <div class="empty-state-sub">لم يتم العثور على نتائج تطابق بحثك</div>
+          <button onclick="openCreateModal()" class="btn btn-gradient">➕ إنشاء حملة جديدة</button>
+        </div>`;
+      return;
+    }
+
+    grid.innerHTML = list.map(c => {
+      const vtId  = extractYtId(c.url);
+      const thumb = vtId ? `https://img.youtube.com/vi/${vtId}/mqdefault.jpg` : null;
+      const pct   = Math.min(100, Math.round((c.currentAmount / c.targetAmount) * 100));
+      const typeMap = { views: '👁 مشاهدات', visits: '🔗 زيارات', clicks: '🖱 نقرات' };
+      const desc  = c.description || 'لا يوجد وصف لهذه الحملة.';
+
+      const thumbHtml = thumb
+        ? `<img src="${thumb}" alt="${c.name}" loading="lazy"
+               onerror="this.parentElement.innerHTML='<div class=\\'camp-thumb-placeholder\\'><span>📹</span><span>لا توجد صورة</span></div>'" />`
+        : `<div class="camp-thumb-placeholder"><span>📹</span><span>لا توجد معاينة</span></div>`;
+
+      return `
+      <div class="camp-card">
+        <div class="camp-thumb">
+          ${thumbHtml}
+          ${thumb ? `<div class="camp-play-overlay"><div class="camp-play-btn">▶</div></div>` : ''}
+          <div class="camp-thumb-status">${statusBadge(c.status)}</div>
+          <div class="camp-thumb-type">${typeMap[c.type] || c.type}</div>
+        </div>
+        <div class="camp-body">
+          <div class="camp-name" title="${c.name}">${c.name}</div>
+          <div class="camp-desc">${desc}</div>
+          <div class="camp-meta-row">
+            <span>💰 ${formatCurrency(c.budget)}</span>
+            <span>🏆 ${formatCurrency(c.rewardPerTask)} / مهمة</span>
+            <span>📅 ${c.daysLeft > 0 ? c.daysLeft + ' يوم متبقي' : 'منتهية'}</span>
+          </div>
+          <div class="camp-progress-mini">
+            <div class="camp-progress-label">
+              <span>${formatNumber(c.currentAmount)} من ${formatNumber(c.targetAmount)}</span>
+              <span style="font-weight:700;color:var(--accent)">${pct}%</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill ${pct>=80?'green':pct>=40?'':'yellow'}" style="width:${pct}%"></div>
+            </div>
+          </div>
+        </div>
+        <div class="camp-footer">
+          <a href="campaign-details.html?id=${c.id}" class="btn btn-primary btn-sm" style="flex:1;justify-content:center">
+            📊 عرض التفاصيل
+          </a>
+          <button onclick="quickToggle('${c.id}')" class="btn btn-secondary btn-sm" title="${c.status==='active'?'إيقاف مؤقت':'تشغيل'}">
+            ${c.status === 'active' ? '⏸' : c.status === 'paused' ? '▶️' : '✅'}
+          </button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function quickToggle(id) {
+    const camp = AppState.campaigns.find(c => c.id === id);
+    if (!camp || camp.status === 'completed') return;
+    camp.status = camp.status === 'active' ? 'paused' : 'active';
+    AppState.save();
+    loadCamps();
+    showToast('info', camp.status === 'active' ? 'تم تفعيل الحملة' : 'تم إيقاف الحملة', camp.name);
+  }
+
+  // ── Create Campaign Modal (same as dashboard) ──
+  function openCreateModal() {
+    openModal(`
+      <div class="modal-header">
+        <div>
+          <h3 style="font-size:1.2rem">➕ إنشاء حملة جديدة</h3>
+          <p style="font-size:.82rem;color:var(--text-muted);margin-top:4px">أدخل بيانات حملتك الإعلانية</p>
+        </div>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <form id="create-camp-form" onsubmit="submitCreate(event)" novalidate>
+        <div class="form-group mb-16">
+          <label class="form-label">اسم الحملة <span style="color:var(--red)">*</span></label>
+          <input id="cc-name" class="form-input" type="text" placeholder="مثال: حملة قناة يوتيوب" required maxlength="80"/>
+        </div>
+        <div class="form-group mb-16">
+          <label class="form-label">وصف الحملة <span style="color:var(--red)">*</span></label>
+          <textarea id="cc-desc" class="form-textarea" rows="3" placeholder="اشرح هدف حملتك..." required maxlength="300"></textarea>
+          <span class="form-hint" id="cc-desc-count">0 / 300</span>
+        </div>
+        <div class="form-group mb-8">
+          <label class="form-label">رابط فيديو يوتيوب <span style="color:var(--red)">*</span></label>
+          <input id="cc-url" class="form-input" type="url"
+                 placeholder="https://www.youtube.com/watch?v=..."
+                 oninput="prevYt(this.value)" required/>
+          <span class="form-hint">الصيغ: youtube.com/watch?v=... أو youtu.be/...</span>
+        </div>
+        <div id="yt-preview-box" class="mb-16" style="display:none"></div>
+        <div class="create-modal-grid mb-16">
+          <div class="form-group">
+            <label class="form-label">نوع الحملة</label>
+            <select id="cc-type" class="form-select">
+              <option value="views">👁 مشاهدات</option>
+              <option value="visits">🔗 زيارات</option>
+              <option value="clicks">🖱 نقرات</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">الفئة</label>
+            <select id="cc-category" class="form-select">
+              <option value="YouTube">YouTube</option>
+              <option value="Education">تعليم</option>
+              <option value="E-Commerce">تجارة إلكترونية</option>
+              <option value="Mobile App">تطبيق موبايل</option>
+              <option value="Social Media">سوشيال ميديا</option>
+              <option value="General">عام</option>
+            </select>
+          </div>
+        </div>
+        <div class="create-modal-grid mb-16">
+          <div class="form-group">
+            <label class="form-label">الميزانية ($) <span style="color:var(--red)">*</span></label>
+            <input id="cc-budget" class="form-input" type="number" min="10" placeholder="200" required/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">المكافأة / مهمة ($)</label>
+            <input id="cc-reward" class="form-input" type="number" min="0.1" step="0.1" value="0.5" required/>
+          </div>
+        </div>
+        <div class="create-modal-grid mb-8">
+          <div class="form-group">
+            <label class="form-label">الهدف (مهمة) <span style="color:var(--red)">*</span></label>
+            <input id="cc-target" class="form-input" type="number" min="100" placeholder="10000" required/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">المدة (أيام)</label>
+            <input id="cc-duration" class="form-input" type="number" min="1" value="30" required/>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal()">إلغاء</button>
+          <button type="submit" class="btn btn-gradient">🚀 إنشاء الحملة</button>
+        </div>
+      </form>
+    `);
+    const d = document.getElementById('cc-desc');
+    const c = document.getElementById('cc-desc-count');
+    if (d && c) d.addEventListener('input', () => c.textContent = `${d.value.length} / 300`);
+  }
+
+  function prevYt(url) {
+    const box = document.getElementById('yt-preview-box');
+    if (!box) return;
+    const vid = extractYtId(url);
+    if (!vid) { box.style.display = 'none'; box.innerHTML = ''; return; }
+    box.style.display = 'block';
+    box.innerHTML = `
+      <div class="yt-preview">
+        <img src="https://img.youtube.com/vi/${vid}/mqdefault.jpg" alt="preview"
+             onerror="this.style.display='none'"/>
+        <div class="yt-preview-info">
+          <div class="yt-preview-title">معاينة الفيديو</div>
+          <div class="yt-preview-channel">youtube.com/watch?v=${vid}</div>
+          <div class="yt-preview-badge">▶ YouTube</div>
+        </div>
+      </div>`;
+  }
+
+  function submitCreate(e) {
+    e.preventDefault();
+    const name   = document.getElementById('cc-name').value.trim();
+    const desc   = document.getElementById('cc-desc').value.trim();
+    const url    = document.getElementById('cc-url').value.trim();
+    const budget = parseFloat(document.getElementById('cc-budget').value);
+    const reward = parseFloat(document.getElementById('cc-reward').value);
+    const target = parseInt(document.getElementById('cc-target').value);
+
+    if (!name)                      return showToast('error','الاسم مطلوب','');
+    if (!desc)                      return showToast('error','الوصف مطلوب','');
+    if (!url || !extractYtId(url))  return showToast('error','رابط يوتيوب غير صحيح','');
+    if (!budget || budget < 10)     return showToast('error','الميزانية غير صحيحة','الحد الأدنى $10');
+    if (!target || target < 100)    return showToast('error','الهدف غير صحيح','الحد الأدنى 100');
+
+    const camp = addCampaign({
+      name, description: desc, url,
+      type:     document.getElementById('cc-type').value,
+      category: document.getElementById('cc-category').value,
+      budget, rewardPerTask: reward, targetAmount: target,
+      duration: parseInt(document.getElementById('cc-duration').value)
+    });
+    closeModal();
+    showToast('success','تم إنشاء الحملة', camp.name);
+    loadCamps();
+  }
+</script>
+</body>
+</html>

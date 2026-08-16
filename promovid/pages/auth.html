@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تسجيل الدخول – PromoVid</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/main.css" />
+  <link rel="stylesheet" href="../css/auth.css" />
+</head>
+<body class="auth-body">
+
+<!-- Background Orbs -->
+<div class="auth-orb orb-1"></div>
+<div class="auth-orb orb-2"></div>
+<div class="auth-orb orb-3"></div>
+
+<!-- Demo Banner -->
+<div class="auth-demo-bar">
+  <span class="dot"></span>
+  <strong>🧪 Prototype تجريبي</strong> — أي بريد وكلمة مرور تعمل. لا يوجد authentication حقيقي.
+</div>
+
+<!-- ══ AUTH CONTAINER ══ -->
+<div class="auth-wrapper">
+
+  <!-- Left Panel (Desktop) -->
+  <div class="auth-side-panel">
+    <a href="../index.html" class="auth-brand">
+      <div class="auth-logo">PV</div>
+      <span>PromoVid</span>
+    </a>
+    <div class="auth-side-content">
+      <h2>منصة ترويج المحتوى الرقمي</h2>
+      <p>انضم إلى آلاف المعلنين والمروّجين وابدأ رحلتك نحو نتائج حقيقية.</p>
+      <div class="auth-side-stats">
+        <div class="as-stat">
+          <div class="as-val">18K+</div>
+          <div class="as-lbl">مستخدم نشط</div>
+        </div>
+        <div class="as-stat">
+          <div class="as-val">4.2K+</div>
+          <div class="as-lbl">حملة ناجحة</div>
+        </div>
+        <div class="as-stat">
+          <div class="as-val">$380K</div>
+          <div class="as-lbl">أرباح موزّعة</div>
+        </div>
+      </div>
+      <!-- Testimonial -->
+      <div class="auth-testimonial">
+        <p class="at-quote">"حققت 50,000 مشاهدة لقناتي خلال أسبوعين فقط. المنصة رائعة!"</p>
+        <div class="at-author">
+          <div class="at-avatar">👨‍🎬</div>
+          <div>
+            <div class="at-name">محمد الزهراني</div>
+            <div class="at-role">يوتيوبر | الرياض</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Panel (Form) -->
+  <div class="auth-form-panel">
+    <div class="auth-form-box">
+
+      <!-- Mode Toggle -->
+      <div class="auth-mode-toggle">
+        <button id="btn-login"    class="mode-btn active" onclick="switchMode('login')">تسجيل الدخول</button>
+        <button id="btn-register" class="mode-btn"        onclick="switchMode('register')">إنشاء حساب</button>
+        <div class="mode-indicator" id="mode-indicator"></div>
+      </div>
+
+      <!-- ── LOGIN FORM ── -->
+      <div id="form-login" class="auth-form">
+        <div class="auth-form-header">
+          <h2>أهلاً بعودتك 👋</h2>
+          <p>سجّل دخولك للوصول إلى لوحة التحكم</p>
+        </div>
+
+        <!-- Quick Login Buttons -->
+        <div class="quick-login-section">
+          <div class="quick-label">تجربة سريعة:</div>
+          <div class="quick-btns">
+            <button class="quick-btn" onclick="quickLogin('advertiser')">
+              <span class="quick-icon">📢</span>
+              <div>
+                <div class="quick-name">معلن تجريبي</div>
+                <div class="quick-sub">Ahmad Hassan</div>
+              </div>
+            </button>
+            <button class="quick-btn" onclick="quickLogin('promoter')">
+              <span class="quick-icon">💰</span>
+              <div>
+                <div class="quick-name">مروّج تجريبي</div>
+                <div class="quick-sub">Sara Khalid</div>
+              </div>
+            </button>
+            <button class="quick-btn" onclick="quickLogin('admin')">
+              <span class="quick-icon">⚙️</span>
+              <div>
+                <div class="quick-name">مدير</div>
+                <div class="quick-sub">Admin PromoVid</div>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <div class="divider-text">أو أدخل بياناتك يدوياً</div>
+
+        <form onsubmit="handleLogin(event)">
+          <div style="display:flex;flex-direction:column;gap:16px">
+            <div class="form-group">
+              <label class="form-label">البريد الإلكتروني</label>
+              <input type="email" id="login-email" class="form-input" placeholder="example@email.com" value="ahmad@example.com" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">
+                كلمة المرور
+                <a href="#" class="forgot-link" style="margin-right:auto">نسيت كلمة المرور؟</a>
+              </label>
+              <div class="input-password-wrap">
+                <input type="password" id="login-password" class="form-input" placeholder="••••••••" value="demo1234" />
+                <button type="button" class="pw-toggle" onclick="togglePw('login-password', this)">👁</button>
+              </div>
+            </div>
+          </div>
+          <div id="login-error" class="auth-error" style="display:none"></div>
+          <button type="submit" class="btn btn-gradient w-full btn-lg" style="margin-top:20px;justify-content:center">
+            <span id="login-spinner" class="spinner" style="display:none"></span>
+            تسجيل الدخول
+          </button>
+        </form>
+
+        <div class="auth-switch-text">
+          ليس لديك حساب؟
+          <button onclick="switchMode('register')" class="link-btn">أنشئ حساباً مجانياً</button>
+        </div>
+      </div>
+
+      <!-- ── REGISTER FORM ── -->
+      <div id="form-register" class="auth-form" style="display:none">
+        <div class="auth-form-header">
+          <h2>إنشاء حساب جديد 🚀</h2>
+          <p>ابدأ رحلتك مع PromoVid مجاناً</p>
+        </div>
+
+        <!-- Role Selection -->
+        <div class="role-selection">
+          <div class="role-label">اختر نوع حسابك:</div>
+          <div class="role-cards">
+            <div class="role-card active" id="role-advertiser" onclick="selectRole('advertiser')">
+              <div class="role-icon">📢</div>
+              <div class="role-name">معلن</div>
+              <div class="role-desc">أنشئ حملات وروّج محتواك</div>
+              <div class="role-check" id="check-advertiser">✓</div>
+            </div>
+            <div class="role-card" id="role-promoter" onclick="selectRole('promoter')">
+              <div class="role-icon">💰</div>
+              <div class="role-name">مروّج</div>
+              <div class="role-desc">نفّذ مهام واكسب رصيداً</div>
+              <div class="role-check" id="check-promoter" style="display:none">✓</div>
+            </div>
+          </div>
+        </div>
+
+        <form onsubmit="handleRegister(event)">
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label class="form-label">الاسم الأول</label>
+                <input type="text" id="reg-firstname" class="form-input" placeholder="محمد" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label">اسم العائلة</label>
+                <input type="text" id="reg-lastname" class="form-input" placeholder="الزهراني" required />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">البريد الإلكتروني</label>
+              <input type="email" id="reg-email" class="form-input" placeholder="example@email.com" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">كلمة المرور</label>
+              <div class="input-password-wrap">
+                <input type="password" id="reg-password" class="form-input" placeholder="8 أحرف على الأقل" required />
+                <button type="button" class="pw-toggle" onclick="togglePw('reg-password', this)">👁</button>
+              </div>
+              <div class="pw-strength" id="pw-strength"></div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">تأكيد كلمة المرور</label>
+              <input type="password" id="reg-confirm" class="form-input" placeholder="أعد إدخال كلمة المرور" required />
+            </div>
+          </div>
+
+          <div class="terms-check">
+            <input type="checkbox" id="terms-agree" required />
+            <label for="terms-agree">
+              أوافق على <a href="#">شروط الاستخدام</a> و<a href="#">سياسة الخصوصية</a>
+            </label>
+          </div>
+
+          <div id="reg-error" class="auth-error" style="display:none"></div>
+          <button type="submit" class="btn btn-gradient w-full btn-lg" style="margin-top:4px;justify-content:center">
+            <span id="reg-spinner" class="spinner" style="display:none"></span>
+            إنشاء الحساب مجاناً
+          </button>
+        </form>
+
+        <div class="auth-switch-text">
+          لديك حساب بالفعل؟
+          <button onclick="switchMode('login')" class="link-btn">تسجيل الدخول</button>
+        </div>
+      </div>
+
+    </div><!-- /.auth-form-box -->
+
+    <!-- Back to Home -->
+    <a href="../index.html" class="back-home">← العودة للرئيسية</a>
+  </div>
+
+</div><!-- /.auth-wrapper -->
+
+<div id="toast-container" class="toast-container"></div>
+
+<script src="../js/app.js"></script>
+<script>
+  // ── Read URL Params ──
+  const params   = new URLSearchParams(window.location.search);
+  const initMode = params.get('mode') || 'login';
+  const initRole = params.get('role') || 'advertiser';
+  let selectedRole = initRole;
+
+  document.addEventListener('DOMContentLoaded', () => {
+    initApp();
+    // If already logged in, redirect
+    if (AppState.currentUser) {
+      redirectByRole(AppState.currentUser.role);
+      return;
+    }
+    switchMode(initMode);
+    if (initRole) selectRole(initRole);
+  });
+
+  // ── Mode Toggle ──
+  function switchMode(mode) {
+    const isLogin = mode === 'login';
+    document.getElementById('form-login').style.display    = isLogin ? 'block' : 'none';
+    document.getElementById('form-register').style.display = isLogin ? 'none'  : 'block';
+    document.getElementById('btn-login').classList.toggle('active',    isLogin);
+    document.getElementById('btn-register').classList.toggle('active', !isLogin);
+
+    const indicator = document.getElementById('mode-indicator');
+    indicator.style.transform = isLogin ? 'translateX(0)' : 'translateX(-100%)';
+
+    document.title = (isLogin ? 'تسجيل الدخول' : 'إنشاء حساب') + ' – PromoVid';
+
+    // Pre-fill role if coming from landing
+    if (!isLogin && initRole) selectRole(initRole);
+  }
+
+  // ── Role Selection ──
+  function selectRole(role) {
+    selectedRole = role;
+    ['advertiser', 'promoter'].forEach(r => {
+      document.getElementById('role-' + r).classList.toggle('active', r === role);
+      document.getElementById('check-' + r).style.display = r === role ? 'flex' : 'none';
+    });
+  }
+
+  // ── Password Toggle ──
+  function togglePw(id, btn) {
+    const input = document.getElementById(id);
+    if (input.type === 'password') { input.type = 'text'; btn.textContent = '🙈'; }
+    else                           { input.type = 'password'; btn.textContent = '👁'; }
+  }
+
+  // ── Password Strength ──
+  document.addEventListener('DOMContentLoaded', () => {
+    const pwInput = document.getElementById('reg-password');
+    if (pwInput) {
+      pwInput.addEventListener('input', () => {
+        const val   = pwInput.value;
+        const score = calcPwStrength(val);
+        const bar   = document.getElementById('pw-strength');
+        const levels = [
+          { label: 'ضعيفة', color: 'var(--red)',    width: '25%' },
+          { label: 'متوسطة', color: 'var(--yellow)', width: '50%' },
+          { label: 'جيدة',   color: 'var(--blue)',   width: '75%' },
+          { label: 'قوية',   color: 'var(--green)',  width: '100%'},
+        ];
+        if (!val) { bar.innerHTML = ''; return; }
+        const l = levels[score];
+        bar.innerHTML = `
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+            <span style="font-size:.72rem;color:var(--text-muted)">قوة كلمة المرور</span>
+            <span style="font-size:.72rem;color:${l.color};font-weight:600">${l.label}</span>
+          </div>
+          <div style="height:4px;background:var(--bg-input);border-radius:2px;overflow:hidden">
+            <div style="height:100%;width:${l.width};background:${l.color};border-radius:2px;transition:width .3s"></div>
+          </div>`;
+      });
+    }
+  });
+
+  function calcPwStrength(pw) {
+    let score = 0;
+    if (pw.length >= 8)              score++;
+    if (/[A-Z]/.test(pw))           score++;
+    if (/[0-9]/.test(pw))           score++;
+    if (/[^A-Za-z0-9]/.test(pw))   score++;
+    return Math.min(3, score > 0 ? score - 1 : 0);
+  }
+
+  // ── Quick Login ──
+  function quickLogin(role) {
+    const accounts = {
+      advertiser: { email: 'ahmad@example.com',  name: 'Ahmad Hassan'   },
+      promoter:   { email: 'sara@example.com',   name: 'Sara Khalid'    },
+      admin:      { email: 'admin@promovid.io',  name: 'Admin PromoVid' },
+    };
+    const acc = accounts[role];
+    doLogin(acc.email, role);
+  }
+
+  // ── Login Handler ──
+  function handleLogin(e) {
+    e.preventDefault();
+    const email = document.getElementById('login-email').value.trim();
+    const pw    = document.getElementById('login-password').value;
+    const errEl = document.getElementById('login-error');
+
+    if (!email) { showError(errEl, 'أدخل البريد الإلكتروني'); return; }
+    if (!pw)    { showError(errEl, 'أدخل كلمة المرور'); return; }
+    errEl.style.display = 'none';
+
+    // Find user or default to advertiser
+    initApp();
+    const existing = AppState.users.find(u => u.email === email);
+    const role = existing ? existing.role : 'advertiser';
+
+    setLoading('login-spinner', true);
+    setTimeout(() => {
+      doLogin(email, role);
+    }, 900);
+  }
+
+  function doLogin(email, role) {
+    initApp();
+    login(email, role);
+    showToast('success', 'مرحباً بك!', 'تم تسجيل الدخول بنجاح');
+    setTimeout(() => redirectByRole(role), 600);
+  }
+
+  // ── Register Handler ──
+  function handleRegister(e) {
+    e.preventDefault();
+    const fn      = document.getElementById('reg-firstname').value.trim();
+    const ln      = document.getElementById('reg-lastname').value.trim();
+    const email   = document.getElementById('reg-email').value.trim();
+    const pw      = document.getElementById('reg-password').value;
+    const confirm = document.getElementById('reg-confirm').value;
+    const errEl   = document.getElementById('reg-error');
+
+    if (!fn || !ln) { showError(errEl, 'أدخل اسمك الكامل'); return; }
+    if (!email)     { showError(errEl, 'أدخل البريد الإلكتروني'); return; }
+    if (pw.length < 6) { showError(errEl, 'كلمة المرور قصيرة جداً (6 أحرف على الأقل)'); return; }
+    if (pw !== confirm) { showError(errEl, 'كلمتا المرور غير متطابقتان'); return; }
+    errEl.style.display = 'none';
+
+    setLoading('reg-spinner', true);
+    setTimeout(() => {
+      initApp();
+      // Add user with full name
+      const user = {
+        id: 'u' + Date.now(),
+        name: fn + ' ' + ln,
+        email,
+        role: selectedRole,
+        balance: 0, totalEarnings: 0, completedTasks: 0,
+        joined: new Date().toISOString().slice(0, 10),
+        avatar: selectedRole === 'advertiser' ? '👨‍💼' : '👤'
+      };
+      AppState.users.push(user);
+      AppState.currentUser = { ...user };
+      AppState.save();
+      showToast('success', 'تم إنشاء حسابك!', 'مرحباً بك في PromoVid');
+      setTimeout(() => redirectByRole(selectedRole), 700);
+    }, 1000);
+  }
+
+  function redirectByRole(role) {
+    const base = '../pages/';
+    const map  = {
+      advertiser: base + 'advertiser/dashboard.html',
+      promoter:   base + 'promoter/dashboard.html',
+      admin:      base + 'admin/dashboard.html',
+    };
+    window.location.href = map[role] || '../index.html';
+  }
+
+  function showError(el, msg) {
+    el.textContent = '⚠️ ' + msg;
+    el.style.display = 'block';
+    el.classList.add('shake');
+    setTimeout(() => el.classList.remove('shake'), 500);
+  }
+
+  function setLoading(spinnerId, state) {
+    const sp = document.getElementById(spinnerId);
+    if (sp) sp.style.display = state ? 'inline-block' : 'none';
+  }
+</script>
+</body>
+</html>
